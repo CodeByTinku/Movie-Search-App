@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import MovieDetails from './pages/MovieDetails'
+import WatchlistPage from './pages/WatchlistPage'
 import { useSelector } from 'react-redux'
 import { selectTheme } from './features/theme/themeSlice'
 import { useEffect } from 'react'
@@ -17,15 +18,16 @@ function App() {
     }
   }, [theme]);
 
-  // Main container handles min-height and base bg (which is handled by body styles now, but we keep this for structure)
   return (
     <div className="min-h-screen text-slate-900 dark:text-white font-sans selection:bg-blue-500 selection:text-white pb-10 transition-colors duration-300">
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/movie/:id" element={<MovieDetails />} />
+        <Route path="/watchlist" element={<WatchlistPage />} />
       </Routes>
     </div>
   )
 }
 export default App
+
