@@ -29,6 +29,9 @@ Click on any movie to reveal deep details: Plot, Cast, Director, Awards, and Rat
 🌗 **Dark & Light Mode**  
 Switch between a sleek Dark Mode and a clean Light Mode with a single click. Preference is saved automatically!
 
+❤️ **Watchlist / Favorites**  
+Save your favorite movies with a single heart click! Add/remove from any movie card or the detail page. Your watchlist is **persisted in `localStorage`** — it survives browser refreshes. A badge on the Navbar always shows how many movies you've saved.
+
 📱 **Fully Responsive**  
 Optimized for all devices - from large desktops to mobile phones.
 
@@ -86,11 +89,14 @@ Open your browser and navigate to:
 
 ```bash
 src/
-├── 📂 app          # Redux store configuration
-├── 📂 components   # Reusable UI components (Navbar, Cards, etc.)
-├── 📂 features     # Redux slices (Movies, Theme)
-├── 📂 pages        # Application pages (Home, MovieDetails)
-└── 📂 services     # API configuration & endpoints
+├── 📂 app               # Redux store configuration
+├── 📂 components        # Reusable UI components (Navbar, Cards, etc.)
+├── 📂 features
+│   ├── 📂 movies        # Movie search & details Redux slice
+│   ├── 📂 theme         # Dark/Light mode slice
+│   └── 📂 watchlist     # ❤️ Watchlist slice (localStorage persistence)
+├── 📂 pages             # Application pages (Home, MovieDetails, WatchlistPage)
+└── 📂 services          # API configuration & endpoints
 ```
 
 ---
