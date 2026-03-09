@@ -3,6 +3,7 @@ import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import MovieDetails from './pages/MovieDetails'
 import WatchlistPage from './pages/WatchlistPage'
+import TrailerPage from './pages/TrailerPage'
 import { useSelector } from 'react-redux'
 import { selectTheme } from './features/theme/themeSlice'
 import { useEffect } from 'react'
@@ -24,10 +25,11 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/movie/:id" element={<MovieDetails />} />
+        <Route path="/trailer/:id" element={<TrailerPage />} />
         <Route path="/watchlist" element={<WatchlistPage />} />
       </Routes>
     </div>
   )
 }
-export default App
 
+export default App

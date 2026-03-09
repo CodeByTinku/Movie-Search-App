@@ -1,15 +1,19 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { fetchMovies, fetchMovieDetailsById } from '../../services/api';
+import { fetchMovies, fetchMovieDetailsById, fetchTrending, fetchTrailerUrl } from '../../services/api';
 
 const initialState = {
   searchResults: [],
-  popularMovies: [], // Will be simulated
+  popularMovies: [],
+  trendingMovies: [],
   selectedMovie: null,
-  status: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
+  trailerUrl: null,
+  trailerStatus: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
+  status: 'idle',
   error: null,
 };
 
-// Async Thunks
+// ─── Async Thunks ─────────────────────────────────────────────────────────────
+
 export const searchMoviesAsync = createAsyncThunk(
   'movies/searchMovies',
   async (searchTerm) => {
@@ -37,8 +41,6 @@ export const getMovieDetailsAsync = createAsyncThunk(
 export const fetchPopularMoviesAsync = createAsyncThunk(
   'movies/fetchPopular',
   async () => {
-    // Simulating "Popular" by fetching a few predefined hits
-    // OMDB doesn't have a popular endpoint
     const popularQueries = ['Avengers', 'Batman', 'Inception', 'Star Wars'];
     const randomQuery = popularQueries[Math.floor(Math.random() * popularQueries.length)];
     const data = await fetchMovies(randomQuery);
@@ -49,16 +51,40 @@ export const fetchPopularMoviesAsync = createAsyncThunk(
   }
 );
 
+export const fetchTrendingAsync = createAsyncThunk(
+  'movies/fetchTrending',
+  async () => {
+    const results = await fetchTrending();
+    return results;
+  }
+);
+
+export const fetchTrailerAsync = createAsyncThunk(
+  'movies/fetchTrailer',
+  async ({ title, year }) => {
+    const url = await fetchTrailerUrl(title, year);
+    return url; // may be null
+  }
+);
+
+// ─── Slice ────────────────────────────────────────────────────────────────────
+
 const movieSlice = createSlice({
   name: 'movies',
   initialState,
   reducers: {
     clearSelectedMovie: (state) => {
       state.selectedMovie = null;
+      state.trailerUrl = null;
+      state.trailerStatus = 'idle';
     },
     clearSearch: (state) => {
       state.searchResults = [];
       state.status = 'idle';
+    },
+    clearTrailer: (state) => {
+      state.trailerUrl = null;
+      state.trailerStatus = 'idle';
     },
   },
   extraReducers: (builder) => {
@@ -90,17 +116,38 @@ const movieSlice = createSlice({
       })
       // Popular
       .addCase(fetchPopularMoviesAsync.fulfilled, (state, action) => {
-         state.popularMovies = action.payload;
+        state.popularMovies = action.payload;
+      })
+      // Trending
+      .addCase(fetchTrendingAsync.fulfilled, (state, action) => {
+        state.trendingMovies = action.payload;
+      })
+      // Trailer
+      .addCase(fetchTrailerAsync.pending, (state) => {
+        state.trailerStatus = 'loading';
+        state.trailerUrl = null;
+      })
+      .addCase(fetchTrailerAsync.fulfilled, (state, action) => {
+        state.trailerStatus = 'succeeded';
+        state.trailerUrl = action.payload;
+      })
+      .addCase(fetchTrailerAsync.rejected, (state) => {
+        state.trailerStatus = 'failed';
+        state.trailerUrl = null;
       });
   },
 });
 
-export const { clearSelectedMovie, clearSearch } = movieSlice.actions;
+export const { clearSelectedMovie, clearSearch, clearTrailer } = movieSlice.actions;
 
+// Selectors
 export const selectAllMovies = (state) => state.movies.searchResults;
 export const selectPopularMovies = (state) => state.movies.popularMovies;
+export const selectTrendingMovies = (state) => state.movies.trendingMovies;
 export const selectSelectedMovie = (state) => state.movies.selectedMovie;
 export const selectMovieStatus = (state) => state.movies.status;
 export const selectMovieError = (state) => state.movies.error;
+export const selectTrailerUrl = (state) => state.movies.trailerUrl;
+export const selectTrailerStatus = (state) => state.movies.trailerStatus;
 
 export default movieSlice.reducer;
